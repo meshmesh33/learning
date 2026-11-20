@@ -15,19 +15,24 @@ runs once a day on your Claude subscription. It uses the same `review.md`, `veri
 
 ## Differences from the Actions workflow
 
-Cloud sessions have **no `gh` CLI**. Wherever the mode files say `gh …`, use the GitHub MCP tools
-(`mcp__github__*`; load them with ToolSearch first):
+In cloud sessions only **`gh api` (REST)** works. GraphQL and porcelain (`gh pr …`, `gh issue …`,
+`gh api graphql`) are refused. Wherever the mode files use those, use these instead
+(`R=repos/meshmesh33/learning`, `N` = PR number):
 
 | Mode files say | Use instead |
 |---|---|
-| `gh pr view` / `gh pr diff` | `pull_request_read` (methods `get`, `get_diff`, `get_files`, `get_review_comments`, `get_reviews`, `get_comments`) |
-| `gh issue view` | `issue_read` |
-| list issue comments / find the summary | `pull_request_read` method `get_comments` |
-| POST a review with inline comments | `pull_request_review_write` method `create` (pending) → `add_comment_to_pending_review` for each inline finding → `pull_request_review_write` method `submit_pending` with `event` and `body` |
-| reply on a finding thread | `add_reply_to_pull_request_comment` |
-| resolve a thread | `resolve_review_thread` |
-| create / PATCH the summary comment | `add_issue_comment` / `update_issue_comment` |
-| `gh pr review --approve` | `pull_request_review_write` method `create` with `event: APPROVE` |
+| `gh pr view` | `gh api $R/pulls/N` |
+| `gh pr diff` / changed files | `gh api $R/pulls/N/files?per_page=100&page=1` (or read the code locally, below) |
+| `gh issue view <n>` | `gh api $R/issues/<n>` and `gh api $R/issues/<n>/comments?per_page=100` |
+| list issue comments / find the summary | `gh api "$R/issues/N/comments?per_page=100&page=1"` (page manually; `--paginate` can stop early) |
+| review threads (GraphQL query in verify.md) | `gh api $R/pulls/N/ccr/review_threads` |
+| inline review comments | `gh api "$R/pulls/N/comments?per_page=100&page=1"` |
+| POST a review with inline comments | `gh api $R/pulls/N/reviews -X POST --input .review-tmp/review.json` (same JSON as review.md) |
+| reply on a finding thread | `gh api $R/pulls/N/comments/<root_comment_id>/replies -X POST -f body=...` |
+| resolve a thread (GraphQL mutation in verify.md) | `gh api repos/meshmesh33/learning/pulls/N/ccr/comments/<comment_id>/resolve -X POST`, owner/repo/number/id written literally, one call per thread |
+| create / PATCH the summary comment | `gh api $R/issues/N/comments -X POST -f body=...` / `gh api $R/issues/comments/<id> -X PATCH -f body=...` |
+| `gh pr review --approve` | `gh api $R/pulls/N/reviews -X POST -f event=APPROVE -f body=...` |
+| labels | `gh api $R/issues/N/labels -X POST -f 'labels[]=claude-watch'` / `-X DELETE $R/issues/N/labels/claude-watch` |
 
 Code is read locally: `git fetch origin pull/<n>/head:pr-<n>` and then `git diff`, `git show`, `Read`, `Grep`.
 
@@ -52,7 +57,7 @@ session on this repo.
 1. Make sure the review instructions are present. If `.github/claude-review/` is missing on the default
    branch, check it out from the setup branch:
    `git fetch origin ccr-f07a4a65-grvw2o && git checkout origin/ccr-f07a4a65-grvw2o -- .github/claude-review .claude`
-2. List open PRs (`list_pull_requests`, state `open`). Skip drafts, PRs by bots, and PRs with the
+2. List open PRs (`gh api "repos/meshmesh33/learning/pulls?state=open&per_page=100"`). Skip drafts, PRs by bots, and PRs with the
    label `claude-watch` (those are handled live by Option B below).
 3. For each PR decide what to do:
 
@@ -73,8 +78,7 @@ session on this repo.
 
 Trigger: a user in a Claude Code cloud session on this repo says e.g. `Review PR #12 and watch it`.
 
-1. Add the label `claude-watch` to the PR (`issue_write`, method `update`, labels including the
-   existing ones) so Option A skips it.
+1. Add the label `claude-watch` to the PR (`gh api .../issues/N/labels -X POST`) so Option A skips it.
 2. Run **review** mode now (or **verify** if a summary already exists), exactly as in the table above.
 3. Call `subscribe_pr_activity` for the PR and end the turn. No polling.
 4. On each GitHub event that wakes the session:

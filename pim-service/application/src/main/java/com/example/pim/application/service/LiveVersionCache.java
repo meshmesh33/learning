@@ -15,7 +15,7 @@ import java.util.Map;
 /** Caches the live version per product set and country so storefront reads skip the database. */
 public class LiveVersionCache {
 
-    private static final Map<String, ProductSetVersion> CACHE = new HashMap<>();
+    private static final Map<String, ProductSetVersion> CACHE = new ConcurrentHashMap<>();
 
     private final VersionLookup lookup;
     private final CountryAssignmentRepository countryAssignments;
@@ -37,7 +37,7 @@ public class LiveVersionCache {
         try {
             VersionId live = countryAssignments.findLiveVersion(productSetId, country).get();
             ProductSetVersion version = lookup.load(live);
-            CACHE.put(key, version);
+            CACHE.computeIfAbsent(key, version);
             return version;
         } catch (Exception e) {
             return null;

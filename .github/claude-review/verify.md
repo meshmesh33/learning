@@ -97,7 +97,7 @@ old findings, and is there anything new?". Post in this order:
 
 **b) The re-review report**, a **new** PR comment (never edit an older report):
 `gh api repos/$REPO/issues/$PR_NUMBER/comments -X POST -F body=@.review-tmp/report.md`
-using the "Re-review report" format in comment-format.md. It has two sections:
+using the "Re-review report" format in comment-format.md. It has three sections:
 
 1. **Previous findings**: every finding that existed before this push, with its status before and
    now and a one-line note on what changed. Findings whose status changed come first; unchanged ones
@@ -105,6 +105,9 @@ using the "Re-review report" format in comment-format.md. It has two sections:
 2. **New findings**: everything found in the new commits (step 4), including regressions caused by
    a fix. Inline ones get a row linking to their inline comment; overall ones are written out in full
    in the finding format. If there are none, write `None found in this push. ✅`.
+3. **What's good**: 1–3 specific highlights of what this push did well: fixes done properly, good
+   tests added, risky code removed or simplified. Cite the line or test, and only include what you
+   confirmed by reading the code. Leave the section out if nothing stands out.
 
 **c) Update the summary comment** (same steps as `review.md` step 5): update every status, bump the run
 counter, set `**Commit:**`, and set the marker to `<!-- claude-review:summary sha=<HEAD_SHA> -->`.

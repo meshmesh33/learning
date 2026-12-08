@@ -1,6 +1,7 @@
 # Comment format
 
-Keep every comment short and simple. No praise, no filler, no restating the code.
+Keep every comment short and simple. No filler and no restating the code. Praise appears only in the
+"What's good" section of the re-review report, and must be specific there.
 
 ## Severity labels
 
@@ -98,6 +99,10 @@ Rules:
 |---|---|---|---|---|
 | CR-12 | 🔴 | Code Quality | Fix commit does not compile | [LiveVersionCache.java:40](<link to the inline comment>) |
 
+### What's good
+- **CR-5 fixed cleanly:** the zero guard plus `double` division is exactly right, and `hitRatio()` is now covered by `LiveVersionCacheTest.hitRatioMixed` (L57).
+- **Good call on `ConcurrentHashMap`:** it removes the table-corruption risk for every reader, not just the cache path (L18).
+
 <!-- claude-review:report sha=<HEAD_SHA> since=<SINCE_SHA> -->
 ~~~
 
@@ -106,6 +111,10 @@ Rules:
 - "Was" is the status in the previous summary; "Now" is the verdict from this run.
 - Notes are one line and cite the line number where the fix (or the remaining problem) is.
 - With no new findings, the section says `None found in this push. ✅`.
+- **What's good**: 1–3 bullets on things this push did well (a clean fix, a good test, a simpler design,
+  a removed risk). Each bullet names the specific change and cites a line or test. No generic praise
+  ("nice work", "looks good"). Never praise code that still has an open finding on the same lines. If
+  nothing in the push stands out, leave the section out instead of inventing something.
 - When nothing blocking is left, the verdict line reads `**Verdict:** ✅ Approved, all blocking findings resolved`.
 
 ## Summary comment (one per PR, edited in place on every run)

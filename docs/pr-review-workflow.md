@@ -28,13 +28,14 @@ flowchart TD
     J --> M[verify: check each open finding against new code]
     M --> N[Reply ✅ Fixed / ❌ Not fixed / ⚠️ Partial, resolve fixed threads]
     N --> O[Review only the new diff for new issues / regressions]
-    O --> F
+    O --> R[New PR comment: re-review report<br/>Previous findings + New findings]
+    R --> F
 ```
 
 | Event | Job / mode | What happens |
 |---|---|---|
 | PR `opened`, `reopened`, `ready_for_review` | `review` / review | Full review of the whole PR diff |
-| New commits (`synchronize`) after a review | `review` / verify | Checks fixes, reviews only `last-reviewed..HEAD` |
+| New commits (`synchronize`) after a review | `review` / verify | Checks fixes, reviews only `last-reviewed..HEAD`, posts a **re-review report** (previous findings + new findings) |
 | New commits with no previous review | `review` / review | Full review |
 | Force-push / rebase | `review` / verify | Checks fixes against the whole PR diff |
 | Reply on a Claude finding thread | `discuss` | Answers once: accepts and resolves, or explains |

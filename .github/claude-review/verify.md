@@ -80,22 +80,35 @@ in parallel, and tell them which findings are already known so they do not repea
 Filter and verify their results as in `review.md` step 3. New IDs continue after the highest existing
 `CR-n`.
 
-## 5. Post one review and update the summary
+## 5. Post the results: one review, one re-review report, updated summary
 
-Post one review with `gh api repos/$REPO/pulls/$PR_NUMBER/reviews --method POST --input .review-tmp/review.json`:
+Every push gets its own **re-review report**: a new PR comment that answers "what happened to the
+old findings, and is there anything new?". Post in this order:
+
+**a) One review** (carries the verdict and any new inline findings):
+`gh api repos/$REPO/pulls/$PR_NUMBER/reviews -X POST --input .review-tmp/review.json`
 
 - `commit_id`: HEAD_SHA
-- `comments`: new findings only (inline)
-- `body`:
-  ```
-  **Claude re-review** (<SINCE_SHA short>..<HEAD_SHA short>): ✅ 3 fixed · ❌ 1 open · 🆕 1 new
-  ```
-  then any new overall findings, then verdicts for open overall findings.
-- `event`: from the approval rules in policy.md, counted over **all** open findings (old + new).
-  When the result is APPROVE, end the body with `All blocking findings resolved. Approved ✅`.
+- `comments`: new **inline** findings only (may be empty)
+- `event`: from the approval rules in policy.md, counted over **all** open findings (old + new);
+  `COMMENT` on your own PR (see cloud-session.md)
+- `body`: one line only, e.g.
+  `**Claude re-review** of 896da4e: ✅ 2 fixed · ⚠️ 1 partial · ❌ 8 open · 🆕 1 new, see the re-review report below.`
 
-Then PATCH the summary comment (same steps as `review.md` step 5): update every status, bump the run
+**b) The re-review report**, a **new** PR comment (never edit an older report):
+`gh api repos/$REPO/issues/$PR_NUMBER/comments -X POST -F body=@.review-tmp/report.md`
+using the "Re-review report" format in comment-format.md. It has two sections:
+
+1. **Previous findings**: every finding that existed before this push, with its status before and
+   now and a one-line note on what changed. Findings whose status changed come first; unchanged ones
+   go in a collapsed `<details>` block.
+2. **New findings**: everything found in the new commits (step 4), including regressions caused by
+   a fix. Inline ones get a row linking to their inline comment; overall ones are written out in full
+   in the finding format. If there are none, write `None found in this push. ✅`.
+
+**c) Update the summary comment** (same steps as `review.md` step 5): update every status, bump the run
 counter, set `**Commit:**`, and set the marker to `<!-- claude-review:summary sha=<HEAD_SHA> -->`.
+The summary is the current state of the whole PR; the reports are the history, one per push.
 
 ## Hard rules
 

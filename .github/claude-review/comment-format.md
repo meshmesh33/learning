@@ -70,6 +70,44 @@ Rules:
 <!-- claude-review:verdict id=CR-3 status=open sha=abc1234 -->
 ```
 
+## Re-review report (a new PR comment after every push)
+
+~~~markdown
+## 🔁 Claude re-review · `896da4e` (since `4488288`)
+
+**Verdict:** ❌ Changes requested · open: 🔴 7 · 🟠 4 · 🟡 1
+
+### Previous findings
+| ID | Sev | Title | Was | Now | What changed |
+|---|---|---|---|---|---|
+| CR-5 | 🔴 | `hitRatio()` integer division | ❌ Open | ✅ Fixed | guards zero, divides as `double` (L57) |
+| CR-1 | 🔴 | Unsynchronised static map | ❌ Open | ⚠️ Partial | now `ConcurrentHashMap`; check-then-act remains (L32–34) |
+| CR-2 | 🔴 | Static cache grows forever | ❌ Open | ❌ Open | still `static`, no size cap |
+
+<details><summary>8 findings unchanged by this push</summary>
+
+| ID | Sev | Title | Status |
+|---|---|---|---|
+| CR-3 | 🔴 | Cache never invalidated on publish | ❌ Open |
+| … | | | |
+
+</details>
+
+### New findings
+| ID | Sev | Category | Title | Where |
+|---|---|---|---|---|
+| CR-12 | 🔴 | Code Quality | Fix commit does not compile | [LiveVersionCache.java:40](<link to the inline comment>) |
+
+<!-- claude-review:report sha=<HEAD_SHA> since=<SINCE_SHA> -->
+~~~
+
+Rules:
+- One report per push, posted as a **new** comment so the PR shows the history of each fix round.
+- "Was" is the status in the previous summary; "Now" is the verdict from this run.
+- Notes are one line and cite the line number where the fix (or the remaining problem) is.
+- With no new findings, the section says `None found in this push. ✅`.
+- When nothing blocking is left, the verdict line reads `**Verdict:** ✅ Approved, all blocking findings resolved`.
+
 ## Summary comment (one per PR, edited in place on every run)
 
 ```markdown
